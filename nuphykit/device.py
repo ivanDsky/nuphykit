@@ -1,4 +1,4 @@
-"""Transport, session and framing for the NuPhy Air100 V3.
+"""Transport, session and framing for NuPhy V3 boards (models.py lists them).
 
 Everything here is verified against hardware. See PROTOCOL.md for the evidence
 tier behind each claim; section numbers are cited inline.
@@ -8,6 +8,9 @@ from __future__ import annotations
 import os
 import sys
 import time
+
+from . import guard
+from .models import BY_PID, DEFAULT, MODELS, Model
 
 # The hidapi wheel's default backend on Linux is libusb, which reports every
 # interface as usage 0/0 (so the raw interface can't be told apart) and needs
@@ -19,7 +22,7 @@ else:
     import hid
 
 VID = 0x19F5
-PID_APP = 0x102D          # application firmware
+PID_APP = 0x102D          # Air100 V3 application firmware; models.py has all PIDs
 PID_UPGRADER = 0x072D     # bootloader ("Air100 V3 Upgrader")
 PID_DONGLE = 0x2620       # 2.4G receiver - its own firmware, forwards nothing (§83)
 
@@ -67,24 +70,39 @@ class Device:
     unaffected in both directions.
     """
 
-    def __init__(self, path: bytes | None = None):
+    def __init__(self, path: bytes | None = None, model: Model | None = None):
+        if path is None:
+            path, found = self._find()
+            model = model or found
+        self.model = model or self._model_of(path)
+        self.allow_protected = False   # guard.py: lift bank protection
         self.h = hid.device()
-        self.h.open_path(path or self._find())
+        self.h.open_path(path)
         self.key = self._handshake()
 
     @staticmethod
-    def _find() -> bytes:
-        for d in hid.enumerate(VID, PID_APP):
-            # The raw interface is usage_page 0x01 / usage 0x00 - NOT the
-            # keyboard collection. Confirmed from the firmware descriptor (§65).
-            if d.get("usage_page") == 0x01 and d.get("usage") == 0x00:
-                return d["path"]
+    def _find() -> tuple[bytes, Model]:
+        for m in MODELS:
+            for d in hid.enumerate(VID, m.pid):
+                # The raw interface is usage_page 0x01 / usage 0x00 - NOT the
+                # keyboard collection. Confirmed from the firmware descriptor (§65).
+                if d.get("usage_page") == 0x01 and d.get("usage") == 0x00:
+                    return d["path"], m
         if hid.enumerate(VID, PID_UPGRADER):
             raise NuPhyError(
                 "keyboard is in BOOTLOADER mode (PID 0x072D). Recover it by "
                 "opening NuPhyIO, which detects and reflashes automatically."
             )
-        raise NuPhyError("Air100 V3 not found (is it plugged in?)")
+        names = ", ".join(m.name for m in MODELS)
+        raise NuPhyError(f"no supported keyboard found ({names}) - is it "
+                         "plugged in by cable?")
+
+    @staticmethod
+    def _model_of(path: bytes) -> Model:
+        for d in hid.enumerate(VID, 0):
+            if d["path"] == path and d["product_id"] in BY_PID:
+                return BY_PID[d["product_id"]]
+        return DEFAULT
 
     @staticmethod
     def find_dongle() -> bytes:
@@ -93,7 +111,7 @@ class Device:
         for d in hid.enumerate(VID, PID_DONGLE):
             if d.get("usage_page") == 0x01 and d.get("usage") == 0x00:
                 return d["path"]
-        raise NuPhyError("Air100 V3 dongle not found")
+        raise NuPhyError("NuPhy 2.4G dongle not found")
 
     # -- framing ---------------------------------------------------------
     def frame(self, cmd: int, payload: list[int]) -> bytes:
@@ -133,6 +151,7 @@ class Device:
     def request(self, cmd: int, payload: list[int], want: int = 0,
                 wait: float = 0.06, tries: int = 5) -> bytes:
         """Send a command; return `want` decoded payload bytes (header stripped)."""
+        guard.check(self, cmd, payload)
         self._drain()
         self.h.write(b"\x00" + self.frame(cmd, payload))
         if wait:
@@ -150,6 +169,7 @@ class Device:
         NOTE: the device ACKS writes it discards - an ack proves nothing (§3).
         Always verify by reading back, which is what the higher layers do.
         """
+        guard.check(self, cmd, payload)
         self._drain()
         self.h.write(b"\x00" + self.frame(cmd, payload))
         time.sleep(wait)

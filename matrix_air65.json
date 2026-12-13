@@ -1,0 +1,714 @@
+{
+ "model": "Air65V3",
+ "pid": "0x102B",
+ "stride": 15,
+ "layers": 8,
+ "layerBytes": 154,
+ "addrFormula": "addr16 = layer*0x9A + 2*(row*15 + col)",
+ "note": "Legends are FIXED PHYSICAL labels (Windows keycap set). Built from the owner's board, read-only, 2026-11-25: positions from where each stock keycode sits in Windows bank 4. winFactory = bank 4 as read, which matched NuPhy's Windows defaults; macAtProbe = bank 0 as read, which the owner had ALREADY customised in NuPhyIO (Caps = TapDance 0, Fn moved), so it is not a factory value. Row 5 is the knob's synthetic row, as on the Air100. Slots r2c12, r3c12, r4c3/4/6/7/11 hold KC_NO and have no switch.",
+ "entryWidthBits": 16,
+ "matrixSlots": 77,
+ "realKeys": 68,
+ "keys": [
+  {
+   "index": 0,
+   "row": 0,
+   "col": 0,
+   "addr": 0,
+   "legend": "ESC",
+   "label": "ESC",
+   "winFactory": 41,
+   "macAtProbe": 41
+  },
+  {
+   "index": 1,
+   "row": 0,
+   "col": 1,
+   "addr": 2,
+   "legend": "1",
+   "label": "1",
+   "winFactory": 30,
+   "macAtProbe": 30
+  },
+  {
+   "index": 2,
+   "row": 0,
+   "col": 2,
+   "addr": 4,
+   "legend": "2",
+   "label": "2",
+   "winFactory": 31,
+   "macAtProbe": 31
+  },
+  {
+   "index": 3,
+   "row": 0,
+   "col": 3,
+   "addr": 6,
+   "legend": "3",
+   "label": "3",
+   "winFactory": 32,
+   "macAtProbe": 32
+  },
+  {
+   "index": 4,
+   "row": 0,
+   "col": 4,
+   "addr": 8,
+   "legend": "4",
+   "label": "4",
+   "winFactory": 33,
+   "macAtProbe": 33
+  },
+  {
+   "index": 5,
+   "row": 0,
+   "col": 5,
+   "addr": 10,
+   "legend": "5",
+   "label": "5",
+   "winFactory": 34,
+   "macAtProbe": 34
+  },
+  {
+   "index": 6,
+   "row": 0,
+   "col": 6,
+   "addr": 12,
+   "legend": "6",
+   "label": "6",
+   "winFactory": 35,
+   "macAtProbe": 35
+  },
+  {
+   "index": 7,
+   "row": 0,
+   "col": 7,
+   "addr": 14,
+   "legend": "7",
+   "label": "7",
+   "winFactory": 36,
+   "macAtProbe": 36
+  },
+  {
+   "index": 8,
+   "row": 0,
+   "col": 8,
+   "addr": 16,
+   "legend": "8",
+   "label": "8",
+   "winFactory": 37,
+   "macAtProbe": 37
+  },
+  {
+   "index": 9,
+   "row": 0,
+   "col": 9,
+   "addr": 18,
+   "legend": "9",
+   "label": "9",
+   "winFactory": 38,
+   "macAtProbe": 38
+  },
+  {
+   "index": 10,
+   "row": 0,
+   "col": 10,
+   "addr": 20,
+   "legend": "0",
+   "label": "0",
+   "winFactory": 39,
+   "macAtProbe": 39
+  },
+  {
+   "index": 11,
+   "row": 0,
+   "col": 11,
+   "addr": 22,
+   "legend": "MINS",
+   "label": "MINS",
+   "winFactory": 45,
+   "macAtProbe": 45
+  },
+  {
+   "index": 12,
+   "row": 0,
+   "col": 12,
+   "addr": 24,
+   "legend": "EQL",
+   "label": "EQL",
+   "winFactory": 46,
+   "macAtProbe": 46
+  },
+  {
+   "index": 13,
+   "row": 0,
+   "col": 13,
+   "addr": 26,
+   "legend": "BACKSPACE",
+   "label": "BACKSPACE",
+   "winFactory": 42,
+   "macAtProbe": 42
+  },
+  {
+   "index": 14,
+   "row": 0,
+   "col": 14,
+   "addr": 28,
+   "legend": "KNOB",
+   "label": "KNOB",
+   "winFactory": 168,
+   "macAtProbe": 168
+  },
+  {
+   "index": 15,
+   "row": 1,
+   "col": 0,
+   "addr": 30,
+   "legend": "TAB",
+   "label": "TAB",
+   "winFactory": 43,
+   "macAtProbe": 43
+  },
+  {
+   "index": 16,
+   "row": 1,
+   "col": 1,
+   "addr": 32,
+   "legend": "Q",
+   "label": "Q",
+   "winFactory": 20,
+   "macAtProbe": 20
+  },
+  {
+   "index": 17,
+   "row": 1,
+   "col": 2,
+   "addr": 34,
+   "legend": "W",
+   "label": "W",
+   "winFactory": 26,
+   "macAtProbe": 26
+  },
+  {
+   "index": 18,
+   "row": 1,
+   "col": 3,
+   "addr": 36,
+   "legend": "E",
+   "label": "E",
+   "winFactory": 8,
+   "macAtProbe": 8
+  },
+  {
+   "index": 19,
+   "row": 1,
+   "col": 4,
+   "addr": 38,
+   "legend": "R",
+   "label": "R",
+   "winFactory": 21,
+   "macAtProbe": 21
+  },
+  {
+   "index": 20,
+   "row": 1,
+   "col": 5,
+   "addr": 40,
+   "legend": "T",
+   "label": "T",
+   "winFactory": 23,
+   "macAtProbe": 23
+  },
+  {
+   "index": 21,
+   "row": 1,
+   "col": 6,
+   "addr": 42,
+   "legend": "Y",
+   "label": "Y",
+   "winFactory": 28,
+   "macAtProbe": 28
+  },
+  {
+   "index": 22,
+   "row": 1,
+   "col": 7,
+   "addr": 44,
+   "legend": "U",
+   "label": "U",
+   "winFactory": 24,
+   "macAtProbe": 24
+  },
+  {
+   "index": 23,
+   "row": 1,
+   "col": 8,
+   "addr": 46,
+   "legend": "I",
+   "label": "I",
+   "winFactory": 12,
+   "macAtProbe": 12
+  },
+  {
+   "index": 24,
+   "row": 1,
+   "col": 9,
+   "addr": 48,
+   "legend": "O",
+   "label": "O",
+   "winFactory": 18,
+   "macAtProbe": 18
+  },
+  {
+   "index": 25,
+   "row": 1,
+   "col": 10,
+   "addr": 50,
+   "legend": "P",
+   "label": "P",
+   "winFactory": 19,
+   "macAtProbe": 19
+  },
+  {
+   "index": 26,
+   "row": 1,
+   "col": 11,
+   "addr": 52,
+   "legend": "LBRC",
+   "label": "LBRC",
+   "winFactory": 47,
+   "macAtProbe": 47
+  },
+  {
+   "index": 27,
+   "row": 1,
+   "col": 12,
+   "addr": 54,
+   "legend": "RBRC",
+   "label": "RBRC",
+   "winFactory": 48,
+   "macAtProbe": 48
+  },
+  {
+   "index": 28,
+   "row": 1,
+   "col": 13,
+   "addr": 56,
+   "legend": "BACKSLASH",
+   "label": "BACKSLASH",
+   "winFactory": 49,
+   "macAtProbe": 49
+  },
+  {
+   "index": 29,
+   "row": 1,
+   "col": 14,
+   "addr": 58,
+   "legend": "PAGE_DOWN",
+   "label": "PAGE_DOWN",
+   "winFactory": 78,
+   "macAtProbe": 78
+  },
+  {
+   "index": 30,
+   "row": 2,
+   "col": 0,
+   "addr": 60,
+   "legend": "CAPS",
+   "label": "CAPS",
+   "winFactory": 57,
+   "macAtProbe": 32576
+  },
+  {
+   "index": 31,
+   "row": 2,
+   "col": 1,
+   "addr": 62,
+   "legend": "A",
+   "label": "A",
+   "winFactory": 4,
+   "macAtProbe": 4
+  },
+  {
+   "index": 32,
+   "row": 2,
+   "col": 2,
+   "addr": 64,
+   "legend": "S",
+   "label": "S",
+   "winFactory": 22,
+   "macAtProbe": 22
+  },
+  {
+   "index": 33,
+   "row": 2,
+   "col": 3,
+   "addr": 66,
+   "legend": "D",
+   "label": "D",
+   "winFactory": 7,
+   "macAtProbe": 7
+  },
+  {
+   "index": 34,
+   "row": 2,
+   "col": 4,
+   "addr": 68,
+   "legend": "F",
+   "label": "F",
+   "winFactory": 9,
+   "macAtProbe": 9
+  },
+  {
+   "index": 35,
+   "row": 2,
+   "col": 5,
+   "addr": 70,
+   "legend": "G",
+   "label": "G",
+   "winFactory": 10,
+   "macAtProbe": 10
+  },
+  {
+   "index": 36,
+   "row": 2,
+   "col": 6,
+   "addr": 72,
+   "legend": "H",
+   "label": "H",
+   "winFactory": 11,
+   "macAtProbe": 11
+  },
+  {
+   "index": 37,
+   "row": 2,
+   "col": 7,
+   "addr": 74,
+   "legend": "J",
+   "label": "J",
+   "winFactory": 13,
+   "macAtProbe": 13
+  },
+  {
+   "index": 38,
+   "row": 2,
+   "col": 8,
+   "addr": 76,
+   "legend": "K",
+   "label": "K",
+   "winFactory": 14,
+   "macAtProbe": 14
+  },
+  {
+   "index": 39,
+   "row": 2,
+   "col": 9,
+   "addr": 78,
+   "legend": "L",
+   "label": "L",
+   "winFactory": 15,
+   "macAtProbe": 15
+  },
+  {
+   "index": 40,
+   "row": 2,
+   "col": 10,
+   "addr": 80,
+   "legend": "SCLN",
+   "label": "SCLN",
+   "winFactory": 51,
+   "macAtProbe": 51
+  },
+  {
+   "index": 41,
+   "row": 2,
+   "col": 11,
+   "addr": 82,
+   "legend": "QUOT",
+   "label": "QUOT",
+   "winFactory": 52,
+   "macAtProbe": 52
+  },
+  {
+   "index": 42,
+   "row": 2,
+   "col": 13,
+   "addr": 86,
+   "legend": "ENT",
+   "label": "ENT",
+   "winFactory": 40,
+   "macAtProbe": 40
+  },
+  {
+   "index": 43,
+   "row": 2,
+   "col": 14,
+   "addr": 88,
+   "legend": "HOME",
+   "label": "HOME",
+   "winFactory": 74,
+   "macAtProbe": 74
+  },
+  {
+   "index": 44,
+   "row": 3,
+   "col": 0,
+   "addr": 90,
+   "legend": "LEFT_SHIFT",
+   "label": "LEFT_SHIFT",
+   "winFactory": 225,
+   "macAtProbe": 225
+  },
+  {
+   "index": 45,
+   "row": 3,
+   "col": 1,
+   "addr": 92,
+   "legend": "Z",
+   "label": "Z",
+   "winFactory": 29,
+   "macAtProbe": 29
+  },
+  {
+   "index": 46,
+   "row": 3,
+   "col": 2,
+   "addr": 94,
+   "legend": "X",
+   "label": "X",
+   "winFactory": 27,
+   "macAtProbe": 27
+  },
+  {
+   "index": 47,
+   "row": 3,
+   "col": 3,
+   "addr": 96,
+   "legend": "C",
+   "label": "C",
+   "winFactory": 6,
+   "macAtProbe": 6
+  },
+  {
+   "index": 48,
+   "row": 3,
+   "col": 4,
+   "addr": 98,
+   "legend": "V",
+   "label": "V",
+   "winFactory": 25,
+   "macAtProbe": 25
+  },
+  {
+   "index": 49,
+   "row": 3,
+   "col": 5,
+   "addr": 100,
+   "legend": "B",
+   "label": "B",
+   "winFactory": 5,
+   "macAtProbe": 5
+  },
+  {
+   "index": 50,
+   "row": 3,
+   "col": 6,
+   "addr": 102,
+   "legend": "N",
+   "label": "N",
+   "winFactory": 17,
+   "macAtProbe": 17
+  },
+  {
+   "index": 51,
+   "row": 3,
+   "col": 7,
+   "addr": 104,
+   "legend": "M",
+   "label": "M",
+   "winFactory": 16,
+   "macAtProbe": 16
+  },
+  {
+   "index": 52,
+   "row": 3,
+   "col": 8,
+   "addr": 106,
+   "legend": "COMM",
+   "label": "COMM",
+   "winFactory": 54,
+   "macAtProbe": 54
+  },
+  {
+   "index": 53,
+   "row": 3,
+   "col": 9,
+   "addr": 108,
+   "legend": "DOT",
+   "label": "DOT",
+   "winFactory": 55,
+   "macAtProbe": 55
+  },
+  {
+   "index": 54,
+   "row": 3,
+   "col": 10,
+   "addr": 110,
+   "legend": "SLASH",
+   "label": "SLASH",
+   "winFactory": 56,
+   "macAtProbe": 56
+  },
+  {
+   "index": 55,
+   "row": 3,
+   "col": 11,
+   "addr": 112,
+   "legend": "RIGHT_SHIFT",
+   "label": "RIGHT_SHIFT",
+   "winFactory": 229,
+   "macAtProbe": 229
+  },
+  {
+   "index": 56,
+   "row": 3,
+   "col": 13,
+   "addr": 116,
+   "legend": "UP",
+   "label": "UP",
+   "winFactory": 82,
+   "macAtProbe": 82
+  },
+  {
+   "index": 57,
+   "row": 3,
+   "col": 14,
+   "addr": 118,
+   "legend": "END",
+   "label": "END",
+   "winFactory": 77,
+   "macAtProbe": 77
+  },
+  {
+   "index": 58,
+   "row": 4,
+   "col": 0,
+   "addr": 120,
+   "legend": "LCTL",
+   "label": "LCTL",
+   "winFactory": 224,
+   "macAtProbe": 227
+  },
+  {
+   "index": 59,
+   "row": 4,
+   "col": 1,
+   "addr": 122,
+   "legend": "LCMD",
+   "label": "LCMD",
+   "winFactory": 227,
+   "macAtProbe": 226
+  },
+  {
+   "index": 60,
+   "row": 4,
+   "col": 2,
+   "addr": 124,
+   "legend": "LALT",
+   "label": "LALT",
+   "winFactory": 226,
+   "macAtProbe": 224
+  },
+  {
+   "index": 61,
+   "row": 4,
+   "col": 5,
+   "addr": 130,
+   "legend": "SPACE",
+   "label": "SPACE",
+   "winFactory": 44,
+   "macAtProbe": 44
+  },
+  {
+   "index": 62,
+   "row": 4,
+   "col": 8,
+   "addr": 136,
+   "legend": "RALT",
+   "label": "RALT",
+   "winFactory": 230,
+   "macAtProbe": 224
+  },
+  {
+   "index": 63,
+   "row": 4,
+   "col": 9,
+   "addr": 138,
+   "legend": "FN",
+   "label": "FN",
+   "winFactory": 21029,
+   "macAtProbe": 230
+  },
+  {
+   "index": 64,
+   "row": 4,
+   "col": 10,
+   "addr": 140,
+   "legend": "RCTL",
+   "label": "RCTL",
+   "winFactory": 228,
+   "macAtProbe": 231
+  },
+  {
+   "index": 65,
+   "row": 4,
+   "col": 12,
+   "addr": 144,
+   "legend": "LEFT",
+   "label": "LEFT",
+   "winFactory": 80,
+   "macAtProbe": 80
+  },
+  {
+   "index": 66,
+   "row": 4,
+   "col": 13,
+   "addr": 146,
+   "legend": "DOWN",
+   "label": "DOWN",
+   "winFactory": 81,
+   "macAtProbe": 81
+  },
+  {
+   "index": 67,
+   "row": 4,
+   "col": 14,
+   "addr": 148,
+   "legend": "RGHT",
+   "label": "RGHT",
+   "winFactory": 79,
+   "macAtProbe": 79
+  },
+  {
+   "index": 68,
+   "row": 5,
+   "col": 0,
+   "addr": 150,
+   "legend": "KNOB_CCW",
+   "label": "KNOB_CCW",
+   "winFactory": 170,
+   "macAtProbe": 170
+  },
+  {
+   "index": 69,
+   "row": 5,
+   "col": 1,
+   "addr": 152,
+   "legend": "KNOB_CW",
+   "label": "KNOB_CW",
+   "winFactory": 169,
+   "macAtProbe": 169
+  }
+ ]
+}

@@ -15,6 +15,8 @@ import json
 import os
 from functools import lru_cache
 
+from .models import AIR100_V3, Model
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # An installed wheel carries the JSON maps inside the package; a checkout keeps
 # them at the repo root.
@@ -26,36 +28,38 @@ def _data(name: str) -> str:
     return inside if os.path.exists(inside) else os.path.join(ROOT, name)
 
 
-@lru_cache(maxsize=1)
-def matrix() -> list[dict]:
-    with open(_data("matrix.json")) as f:
+@lru_cache(maxsize=None)
+def matrix(model: Model = AIR100_V3) -> list[dict]:
+    with open(_data(model.matrix_file)) as f:
         return json.load(f)["keys"]
 
 
-@lru_cache(maxsize=1)
-def by_legend() -> dict[str, dict]:
+@lru_cache(maxsize=None)
+def by_legend(model: Model = AIR100_V3) -> dict[str, dict]:
     out: dict[str, dict] = {}
-    for k in matrix():
+    for k in matrix(model):
         out.setdefault(k["legend"].upper(), k)
     return out
 
 
-@lru_cache(maxsize=1)
-def by_slot() -> dict[int, dict]:
-    return {k["addr"] // 2: k for k in matrix()}
+@lru_cache(maxsize=None)
+def by_slot(model: Model = AIR100_V3) -> dict[int, dict]:
+    return {k["addr"] // 2: k for k in matrix(model)}
 
 
-KEY_LEDS = 99    # keycap LEDs 0-98; 99-118 are the side light (§78)
+KEY_LEDS = 99    # Air100: keycap LEDs 0-98; 99-118 are the side light (§78)
 
 
-@lru_cache(maxsize=1)
-def key_led() -> dict:
+@lru_cache(maxsize=None)
+def key_led(model: Model = AIR100_V3) -> dict:
     """Physical legend -> LED index, or None for keys without an LED (the knob).
 
-    From the firmware's g_led_config.matrix_co at 0x43FD4 (§78) - NOT
+    Air100: from the firmware's g_led_config.matrix_co at 0x43FD4 (§78) - NOT
     row*18+col, which is wrong from row 3 onwards.
     """
-    return json.load(open(_data("key_led.json")))["map"]
+    if model.key_led_file is None:
+        raise ValueError(f"per-key LED order is not mapped for the {model.name} yet")
+    return json.load(open(_data(model.key_led_file)))["map"]
 
 
 @lru_cache(maxsize=1)
@@ -85,7 +89,7 @@ def keycode_names() -> dict[int, str]:
     return out
 
 
-def resolve_slot(spec: str) -> int:
+def resolve_slot(spec: str, model: Model = AIR100_V3) -> int:
     """Accept a slot number, 'rRcC', or a physical legend such as CAPS."""
     s = spec.strip()
     if s.isdigit():
@@ -94,10 +98,10 @@ def resolve_slot(spec: str) -> int:
     if low.startswith("r") and "c" in low:
         try:
             r, c = low[1:].split("c")
-            return int(r) * 18 + int(c)
+            return int(r) * model.stride + int(c)
         except ValueError:
             pass
-    k = by_legend().get(s.upper())
+    k = by_legend(model).get(s.upper())
     if k is None:
         raise ValueError(f"unknown key {spec!r}; try a slot number, rRcC, or a legend")
     return k["addr"] // 2
@@ -134,6 +138,17 @@ def describe_keycode(v: int) -> str:
         return f"TG({v - TG_BASE})"
     if TT_BASE <= v <= TT_BASE + 15:
         return f"TT({v - TT_BASE})"
+    if 0x2000 <= v <= 0x3FFF:          # QMK mod-tap: 0x2000 | mods<<8 | kc
+        m = (v >> 8) & 0x1F
+        side = "R" if m & 0x10 else ""
+        parts = [x for b, x in ((1, "C"), (2, "S"), (4, "A"), (8, "G")) if m & b]
+        tap = keycode_names().get(v & 0xFF, f"{v & 0xFF:#04x}")
+        return f"MT({side}{'+'.join(parts)},{tap})"
+    if 0x4000 <= v <= 0x4FFF:          # QMK layer-tap: 0x4000 | layer<<8 | kc
+        tap = keycode_names().get(v & 0xFF, f"{v & 0xFF:#04x}")
+        return f"LT({(v >> 8) & 0xF},{tap})"
+    if 0x7F40 <= v <= 0x7F7F:          # NuPhy Tap Dance record n
+        return f"TD({v - 0x7F40})"
     n = keycode_names().get(v)
     if n:
         return n

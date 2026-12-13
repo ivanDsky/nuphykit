@@ -1,10 +1,14 @@
 """Keymap: addressing, layers, and the capabilities NuPhyIO hides.
 
-Address formula (§19/§34, T2):
+Address formula (§19/§34, T2), shown for the Air100 V3:
 
     addr16 = layer * 0xDC + 2 * (row * 18 + col)
 
-8 banks of 110 slots; 101 are real keys. Banks 0-3 are the Mac set, 4-7 Windows.
+Other models differ only in stride and bank size (models.py): the Air65 V3 is
+`layer * 0x9A + 2 * (row * 15 + col)`. Functions taking a `dev` use its model;
+pure helpers take `model=` and default to the Air100.
+
+Air100: 8 banks of 110 slots; 101 are real keys. Banks 0-3 are the Mac set, 4-7 Windows.
 The physical Mac/Win switch selects the base bank LIVE, with no replug (§20, T1),
 so **every remap must be written to `layer` and `layer + 4`** or it vanishes when
 the switch moves.
@@ -18,7 +22,9 @@ needs a physical keypress.
 from __future__ import annotations
 
 from .device import Device
+from .models import AIR100_V3, Model
 
+# Air100 V3 values, kept for callers that predate models.py.
 STRIDE = 18            # matrix columns
 BANK_BYTES = 0xDC      # 220 bytes = 110 slots per bank
 BANKS = 8
@@ -60,21 +66,25 @@ INERT = {
 }
 
 
-def addr(slot: int, layer: int = 0) -> int:
+def _model(dev) -> Model:
+    return getattr(dev, "model", None) or AIR100_V3
+
+
+def addr(slot: int, layer: int = 0, model: Model = AIR100_V3) -> int:
     """Byte address of a matrix slot in a given bank."""
-    if not 0 <= slot < SLOTS:
-        raise ValueError(f"slot {slot} out of range 0..{SLOTS - 1}")
-    if not 0 <= layer < BANKS:
-        raise ValueError(f"layer {layer} out of range 0..{BANKS - 1}")
-    return layer * BANK_BYTES + 2 * slot
+    if not 0 <= slot < model.bank_slots:
+        raise ValueError(f"slot {slot} out of range 0..{model.bank_slots - 1}")
+    if not 0 <= layer < model.banks:
+        raise ValueError(f"layer {layer} out of range 0..{model.banks - 1}")
+    return layer * model.bank_bytes + 2 * slot
 
 
-def slot_of(row: int, col: int) -> int:
-    return row * STRIDE + col
+def slot_of(row: int, col: int, model: Model = AIR100_V3) -> int:
+    return row * model.stride + col
 
 
 def get_key(dev: Device, slot: int, layer: int = 0) -> int:
-    a = addr(slot, layer)
+    a = addr(slot, layer, _model(dev))
     d = dev.request(0xB2, [2, a & 0xFF, (a >> 8) & 0xFF, 0], want=2)
     return (d[0] << 8) | d[1] if len(d) >= 2 else -1
 
@@ -88,7 +98,7 @@ def set_key(dev: Device, slot: int, keycode: int, layer: int = 0,
             f"0x{keycode & 0xFFFF:04X}")
     if keycode in DANGEROUS and not force:
         raise ValueError(f"0x{keycode:04X} is {DANGEROUS[keycode]}; pass force=True")
-    a = addr(slot, layer)
+    a = addr(slot, layer, _model(dev))
     dev.send(0xB3, [2, a & 0xFF, (a >> 8) & 0xFF, 0,
                     (keycode >> 8) & 0xFF, keycode & 0xFF], wait=0.22)
 
@@ -106,12 +116,16 @@ def set_key_both_banks(dev: Device, slot: int, keycode: int, layer: int = 0,
 
 
 def read_bank(dev: Device, layer: int = 0) -> bytes:
+    size = _model(dev).bank_bytes
     out = bytearray()
-    start = layer * BANK_BYTES
-    for off in range(start, start + BANK_BYTES, 0x38):
-        ln = min(0x38, start + BANK_BYTES - off)
-        out += dev.request(0xB2, [ln, off & 0xFF, (off >> 8) & 0xFF, 0], want=ln)
-    return bytes(out[:BANK_BYTES])
+    start = layer * size
+    for off in range(start, start + size, 0x38):
+        ln = min(0x38, start + size - off)
+        got = dev.request(0xB2, [ln, off & 0xFF, (off >> 8) & 0xFF, 0], want=ln)
+        if len(got) < ln:
+            raise ValueError(f"short read of bank {layer} at 0x{off:04X}")
+        out += got
+    return bytes(out[:size])
 
 
 def mo(n: int) -> int:

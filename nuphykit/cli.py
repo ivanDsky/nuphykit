@@ -35,8 +35,13 @@ def _path(name):
 
 
 def cmd_show(dev, a):
+    from . import guard
     active = spaces.active_mode(dev)
+    print(f"  keyboard:    {dev.model.name} (PID 0x{dev.model.pid:04X})")
     print(f"  active mode: {['Mac', 'Windows'][active]}")
+    prot = sorted(guard.protected_banks(dev.model))
+    if prot:
+        print(f"  protected:   banks {prot} - {guard.reason(dev.model) or 'see nuphykit.local.json'}")
     for k, n, m in spaces.keys():
         s = spaces.SPACES[n]
         d = spaces.read(dev, n, m)
@@ -80,9 +85,13 @@ def cmd_restore(dev, a):
 
 
 def cmd_layout(dev, a):
+    m = dev.model
     bank = keymap.read_bank(dev, a.layer)
     rows = {}
-    for k in data.matrix():
+    knob_slots = {m.knob_ccw_slot, m.knob_cw_slot}
+    for k in data.matrix(m):
+        if k["addr"] // 2 in knob_slots:
+            continue
         slot = k["addr"] // 2
         v = (bank[2 * slot] << 8) | bank[2 * slot + 1]
         rows.setdefault(k["row"], []).append((k["col"], k["legend"], v))
@@ -91,14 +100,14 @@ def cmd_layout(dev, a):
         cells = " ".join(f"{lg}={data.describe_keycode(v)}"
                          for _, lg, v in sorted(rows[r]))
         print(f"    r{r}: {cells}")
-    knob = [(keymap.KNOB_CCW_SLOT, "knob-CCW"), (keymap.KNOB_CW_SLOT, "knob-CW")]
+    knob = [(m.knob_ccw_slot, "knob-CCW"), (m.knob_cw_slot, "knob-CW")]
     print("    knob: " + "  ".join(
         f"{lbl}={data.describe_keycode((bank[2*s] << 8) | bank[2*s+1])}"
         for s, lbl in knob))
 
 
 def cmd_key(dev, a):
-    a.slot = data.resolve_slot(str(a.slot))
+    a.slot = data.resolve_slot(str(a.slot), dev.model)
     kc = data.resolve_keycode(a.keycode)
     fn = keymap.set_key_both_banks if a.both else keymap.set_key
     fn(dev, a.slot, kc, a.layer, force=a.force)
@@ -116,7 +125,7 @@ def cmd_hyper_caps(dev, a):
         kc, what = keymap.mt(keymap.HYPER, 0x29), "tap Esc / hold Hyper"
     else:
         kc, what = keymap.HYPER, "Hyper"
-    keymap.set_key_both_banks(dev, 54, kc)
+    keymap.set_key_both_banks(dev, dev.model.caps_slot, kc)
     print(f"Caps Lock = {what} (0x{kc:04X}) in banks 0 and 4, "
           "so it survives the Mac/Win switch")
 
@@ -136,7 +145,7 @@ def cmd_light(dev, a):
 
 def cmd_keycolor(dev, a):
     """Light specific keys a colour via the hidden per-key mode (PROTOCOL 76-77)."""
-    kl = data.key_led()
+    kl = data.key_led(dev.model)
     r, g, b = (int(x, 0) for x in a.rgb.split(","))
     if a.clear:
         lighting.clear_keys(dev)
@@ -173,6 +182,8 @@ def main(argv=None):
     p = argparse.ArgumentParser(prog="nuphykit", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("-v", "--verbose", action="store_true")
+    p.add_argument("--unprotect", action="store_true",
+                   help="allow writes to banks protected in nuphykit.local.json")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("show").set_defaults(fn=cmd_show)
@@ -256,6 +267,7 @@ def main(argv=None):
             log.listen(a.raw, a.seconds)
             return 0
         with Device() as dev:
+            dev.allow_protected = a.unprotect
             return a.fn(dev, a) or 0
     except (NuPhyError, ValueError) as e:
         print(f"nuphykit: {e}", file=sys.stderr)

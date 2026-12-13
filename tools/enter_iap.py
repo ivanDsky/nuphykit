@@ -12,10 +12,13 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from nuphykit.device import Device            # noqa: E402
 from nuphykit import bootloader as bl         # noqa: E402
 
-if bl.in_bootloader():
-    print("already in bootloader (PID 0x072D)")
+m = bl.upgrader_model()
+if m is not None:
+    print(f"already in bootloader ({m.name}, PID 0x{m.upgrader_pid:04X})")
     sys.exit(0)
 
 with Device() as d:
+    print(f"rebooting the {d.model.name} into its bootloader...")
     bl.enter(d)
-print("in bootloader:", bl.in_bootloader())
+    model = d.model
+print("in bootloader:", bl.in_bootloader(model))

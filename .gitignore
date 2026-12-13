@@ -25,3 +25,13 @@ snapshots/lightlog.txt
 snapshots/chunkmap.json
 snapshots/spaces/
 snapshots/golden_pre_reset_contaminated.bin
+
+# Per-owner settings and personal backups
+nuphykit.local.json
+snapshots/air65-*.json
+firmware/air65/
+
+# local test output (keystroke timing, device addresses)
+logs/
+# personal machine setup (hostnames, addresses)
+docs/mac/go-pc.md

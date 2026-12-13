@@ -15,7 +15,8 @@ import sys, os, collections
 import capstone as C
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BIN = os.path.join(HERE, "Air100v3_US_v1.0.6.6_20260723.bin")
+# NUPHY_FW selects another image, e.g. firmware/air65/Air65v3_US_v1.0.5.6_20260721.bin
+BIN = os.environ.get("NUPHY_FW") or os.path.join(HERE, "Air100v3_US_v1.0.6.6_20260723.bin")
 DATA = open(BIN, "rb").read()
 
 md = C.Cs(C.CS_ARCH_RISCV, C.CS_MODE_RISCV32 | C.CS_MODE_RISCVC)

@@ -1,0 +1,35 @@
+/* Windows-style word editing on macOS, for the Air65 layout.
+ *
+ * Assumes macOS "Modifier Keys" for this keyboard swaps Control <-> Command,
+ * so the keyboard's Ctrl (home-row F / J) arrives as Cmd (@). These bindings
+ * make Cmd+arrow / Cmd+Backspace behave like Ctrl+arrow / Ctrl+Backspace on
+ * Windows, and Home/End go to line start/end instead of scrolling.
+ *
+ * Install:  mkdir -p ~/Library/KeyBindings
+ *           cp DefaultKeyBinding.dict ~/Library/KeyBindings/
+ *           then quit and reopen apps (or log out/in).
+ * Remove:   rm ~/Library/KeyBindings/DefaultKeyBinding.dict
+ *
+ * Works in native text fields (Notes, Mail, TextEdit, Safari, most Mac apps).
+ * Chrome is partial; VS Code / Electron apps and Terminal ignore this file and
+ * need their own keybinding setting.
+ *
+ * Modifiers: @ Cmd, $ Shift, ~ Option, ^ Control.
+ */
+{
+    /* Ctrl+Left/Right (Windows) -> word jump; with Shift, select by word */
+    "@\UF702"  = "moveWordLeft:";
+    "@\UF703"  = "moveWordRight:";
+    "@$\UF702" = "moveWordLeftAndModifySelection:";
+    "@$\UF703" = "moveWordRightAndModifySelection:";
+
+    /* Ctrl+Backspace / Ctrl+Delete (Windows) -> delete word */
+    "@\U007F"  = "deleteWordBackward:";
+    "@\UF728"  = "deleteWordForward:";
+
+    /* Home/End -> start/end of line (macOS default scrolls the document) */
+    "\UF729"   = "moveToBeginningOfLine:";
+    "\UF72B"   = "moveToEndOfLine:";
+    "$\UF729"  = "moveToBeginningOfLineAndModifySelection:";
+    "$\UF72B"  = "moveToEndOfLineAndModifySelection:";
+}

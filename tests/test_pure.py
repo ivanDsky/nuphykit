@@ -208,6 +208,105 @@ if os.path.exists(FW):
 else:
     print("\n(firmware image absent - skipping flash frame tests)")
 
+print("\nAir65 V3 geometry (models.py, probed 2026-11-25)")
+from nuphykit import guard, models  # noqa: E402
+A65 = models.AIR65_V3
+check("air65 bank bytes", A65.bank_bytes, 0x9A)
+check("air65 keymap end", A65.keymap_end, 0x4D0)
+check("air65 caps addr L0", keymap.addr(30, 0, A65), 0x3C)
+check("air65 caps addr L4", keymap.addr(30, 4, A65), 4 * 0x9A + 0x3C)
+check("air65 slot_of(2,0)", keymap.slot_of(2, 0, A65), 30)
+check("air65 legend CAPS", data.resolve_slot("CAPS", A65), A65.caps_slot)
+check("air65 legend KNOB", data.resolve_slot("KNOB", A65), A65.knob_press_slot)
+check("air65 legend KNOB_CW", data.resolve_slot("KNOB_CW", A65), A65.knob_cw_slot)
+check("air65 rRcC", data.resolve_slot("r2c0", A65), 30)
+check("air65 real keys", sum(1 for k in data.matrix(A65) if k["row"] < 5), 68)
+check("air65 legends unique", len({k["legend"] for k in data.matrix(A65)}),
+      len(data.matrix(A65)))
+check("air65 slots in range",
+      all(k["addr"] // 2 < A65.bank_slots for k in data.matrix(A65)), True)
+check("air65 knob slot past last row", A65.knob_ccw_slot, 5 * A65.stride)
+check("by PID", models.BY_PID[0x102B].name, "Air65 V3")
+check("air100 default untouched", keymap.addr(54, 4), 0x03DC)
+
+print("\nkeycode decoding: mod-tap / layer-tap / tap dance")
+check("describe MT(C,A)", data.describe_keycode(0x2104), "MT(C,KC_A)")
+check("describe MT(RS,J)", data.describe_keycode(0x320D), "MT(RS,KC_J)")
+check("describe LT(1,BSPC)", data.describe_keycode(0x412A), "LT(1,KC_BSPC)")
+check("describe TD(0)", data.describe_keycode(0x7F40), "TD(0)")
+
+print("\nbank protection guard (fake device, no hardware)")
+
+
+class FakeDev:
+    """Just enough of Device for guard.check: a model and a readable config."""
+    def __init__(self, model, mem):
+        self.model, self.mem, self.allow_protected = model, bytearray(mem), False
+
+    def request(self, cmd, payload, want=0, **kw):
+        a = payload[1] | (payload[2] << 8)
+        return bytes(self.mem[a:a + want])
+
+
+def refused(dev, cmd, payload):
+    try:
+        guard.check(dev, cmd, payload)
+        return False
+    except guard.ProtectedError:
+        return True
+
+
+_saved = guard._config
+guard._config = lambda: {"Air65 V3": {"protect_banks": [4, 5, 6, 7]}}
+fd = FakeDev(A65, bytes(range(256)) * 8)
+w4 = 4 * A65.bank_bytes                      # first byte of bank 4
+cur = list(fd.mem[w4:w4 + 2])
+check("mac bank write allowed", refused(fd, 0xB3, [2, 0x3C, 0, 0, 0x41, 0x2A]), False)
+check("win bank change refused",
+      refused(fd, 0xB3, [2, w4 & 0xFF, w4 >> 8, 0, cur[0] ^ 1, cur[1]]), True)
+check("win bank identical rewrite allowed",
+      refused(fd, 0xB3, [2, w4 & 0xFF, w4 >> 8, 0] + cur), False)
+st = w4 - 2                                  # straddles bank 3 -> bank 4
+check("straddling write refused",
+      refused(fd, 0xB3, [4, st & 0xFF, st >> 8, 0, 0, 0, 0, 0]), True)
+past = A65.keymap_end                        # macro area, beyond all banks
+check("write past keymap allowed",
+      refused(fd, 0xB3, [2, past & 0xFF, past >> 8, 0, 0, 0]), False)
+check("RestoreUseLayers refused", refused(fd, 0xB4, [0, 0, 0, 0]), True)
+check("RestoreFactory refused", refused(fd, 0xF1, [0, 0, 0, 0]), True)
+check("reads never refused", refused(fd, 0xB2, [2, w4 & 0xFF, w4 >> 8, 0]), False)
+import dataclasses  # noqa: E402
+nofw = FakeDev(dataclasses.replace(A65, firmware_tools=False), fd.mem)
+check("IAP allowed on air65 (firmware tools on)", refused(fd, 0xEF, [2, 0, 0, 0]), False)
+check("IAP refused on a model without firmware tools", refused(nofw, 0xEF, [2, 0, 0, 0]), True)
+fd.allow_protected = True
+check("--unprotect lifts bank guard",
+      refused(fd, 0xB3, [2, w4 & 0xFF, w4 >> 8, 0, cur[0] ^ 1, cur[1]]), False)
+nofw.allow_protected = True
+check("--unprotect does NOT lift IAP guard", refused(nofw, 0xEF, [2, 0, 0, 0]), True)
+check("air100 unprotected by default",
+      refused(FakeDev(models.AIR100_V3, bytes(0x2000)), 0xB3,
+              [2, 0xDC * 4 & 0xFF, 0xDC * 4 >> 8, 0, 1, 1]), False)
+guard._config = _saved
+
+print("\nimage <-> model check (bootloader.check_image)")
+A65_FW = os.path.join(ROOT, "firmware", "air65", "Air65v3_US_v1.0.5.6_20260721.bin")
+if os.path.exists(A65_FW):
+    img65 = open(A65_FW, "rb").read()
+    check("air65 image names air65", [m.name for m in bootloader.image_models(img65)],
+          ["Air65 V3"])
+    try:
+        bootloader.check_image(img65, models.AIR100_V3)
+        check("air65 image refused for air100", "accepted", "refused")
+    except Exception:
+        check("air65 image refused for air100", "refused", "refused")
+    bootloader.check_image(img65, A65)
+    check("air65 image accepted for air65", True, True)
+    check("air65 frame count", len(bootloader.build_frames(img65)),
+          2 + 2 * -(-len(img65) // 0x38))
+else:
+    print("(air65 firmware image absent - skipping)")
+
 print()
 if fails:
     print(f"{len(fails)} FAILURES")

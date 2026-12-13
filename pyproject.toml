@@ -24,5 +24,6 @@ packages = ["nuphykit"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "matrix.json" = "nuphykit/matrix.json"
+"matrix_air65.json" = "nuphykit/matrix_air65.json"
 "key_led.json" = "nuphykit/key_led.json"
 "keycodes.json" = "nuphykit/keycodes.json"
